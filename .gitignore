@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Python / Django
+__pycache__/
+*.pyc
+venv/
+.venv/
+db.sqlite3
+staticfiles/
+media/
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# Editors
+.vscode/
+.idea/
+
+# Logs
+*.log

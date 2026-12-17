@@ -1,0 +1,27 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import BookingLayout from "./layouts/BookingLayout";
+import ShopLayout from "./layouts/ShopLayout";
+import WalletLayout from "./layouts/WalletLayout";
+
+import Home from "./pages/booking/Home";
+import ShopHome from "./pages/shop/ShopHome";
+import WalletHome from "./pages/wallet/WalletHome";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<BookingLayout />}>
+          <Route index element={<Home />} />
+        </Route>
+        <Route path="/shop" element={<ShopLayout />}>
+          <Route index element={<ShopHome />} />
+        </Route>
+        <Route path="/wallet" element={<WalletLayout />}>
+          <Route index element={<WalletHome />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}

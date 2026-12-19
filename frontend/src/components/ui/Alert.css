@@ -1,0 +1,19 @@
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border-left: 6px solid;
+  border-radius: var(--radius-sharp);
+  background: var(--color-white);
+  margin-bottom: var(--space-4);
+}
+
+.alert-info {
+  border-color: var(--color-primary-light);
+}
+
+.alert-success {
+  border-color: var(--color-success);
+}
+
+.alert-error {
+  border-color: var(--color-error);
+}

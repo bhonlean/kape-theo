@@ -1,18 +1,15 @@
-import { Link, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
+import SiteHeader from "../components/layout/SiteHeader";
+import SiteFooter from "../components/layout/SiteFooter";
 
 export default function ShopLayout() {
     return (
-        <div>
-            <header>
-                <strong>Kape Theo (Shop)</strong>
-                <nav>
-                    <Link to="/">Home</Link> | <Link to="/shop">Shop</Link> |{" "}
-                    <Link to="/wallet">Wallet</Link>
-                </nav>
-            </header>
-            <main>
+        <div className="app-shell">
+            <SiteHeader area="shop" />
+            <main className="container page">
                 <Outlet />
             </main>
+            <SiteFooter />
         </div>
     );
 }

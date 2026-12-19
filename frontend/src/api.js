@@ -7,3 +7,19 @@ export async function apiGet(path) {
     }
     return res.json();
 }
+
+export async function apiPost(path, body) {
+    const res = await fetch(`${API_URL}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        const error = new Error("Request failed");
+        error.status = res.status;
+        error.data = data;
+        throw error;
+    }
+    return data;
+}

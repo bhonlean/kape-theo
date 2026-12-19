@@ -1,0 +1,33 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  padding: var(--space-3);
+  border: 2px solid var(--color-wood);
+  border-radius: var(--radius-sharp);
+  background: var(--color-white);
+  color: var(--color-text);
+}
+
+.field input:focus {
+  outline: 3px solid var(--color-accent);
+  border-color: var(--color-primary);
+}
+
+.field input.input-error {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  color: var(--color-error);
+}

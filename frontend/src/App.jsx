@@ -9,6 +9,7 @@ import ShopHome from "./pages/shop/ShopHome";
 import WalletHome from "./pages/wallet/WalletHome";
 import StyleGuide from "./pages/dev/StyleGuide";
 import NotFound from "./pages/booking/NotFound";
+import Register from "./pages/accounts/Register";
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/" element={<BookingLayout />}>
           <Route index element={<Home />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="register" element={<Register />} />
         </Route>
         <Route path="/shop" element={<ShopLayout />}>
           <Route index element={<ShopHome />} />

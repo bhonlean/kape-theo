@@ -7,6 +7,7 @@ import WalletLayout from "./layouts/WalletLayout";
 import Home from "./pages/booking/Home";
 import ShopHome from "./pages/shop/ShopHome";
 import WalletHome from "./pages/wallet/WalletHome";
+import StyleGuide from "./pages/dev/StyleGuide";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/wallet" element={<WalletLayout />}>
           <Route index element={<WalletHome />} />
         </Route>
+        <Route path="/styleguide" element={<StyleGuide />} />
       </Routes>
     </BrowserRouter>
   );

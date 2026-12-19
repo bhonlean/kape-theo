@@ -16,3 +16,24 @@ h1, h2, h3 {
 a {
   color: var(--color-primary);
 }
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell > main {
+  flex: 1;
+}
+
+.page {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-7);
+}

@@ -1,18 +1,18 @@
-import { Link, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
+import SiteHeader from "../components/layout/SiteHeader";
+import SiteFooter from "../components/layout/SiteFooter";
 
 export default function BookingLayout() {
     return (
-        <div>
-            <header>
-                <strong>Kape Theo (Booking)</strong>
-                <nav>
-                    <Link to="/">Home</Link> | <Link to="/shop">Shop</Link> |{" "}
-                    <Link to="/wallet">Wallet</Link>
-                </nav>
-            </header>
-            <main>
+        <div className="app-shell">
+            <SiteHeader
+                area="booking"
+                cta={{ label: "Book your event", to: "/book" }}
+            />
+            <main className="container page">
                 <Outlet />
             </main>
+            <SiteFooter />
         </div>
     );
 }

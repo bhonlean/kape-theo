@@ -1,0 +1,10 @@
+.site-footer {
+  background: var(--color-text);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  padding: var(--space-5) 0;
+}
+
+.site-footer p {
+  margin: 0;
+}

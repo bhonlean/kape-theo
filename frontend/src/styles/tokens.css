@@ -1,0 +1,38 @@
+:root {
+  /* Brand colors: swap these hex values with the ones in your Figma library */
+  --color-primary: #2f4a36;       /* forest green */
+  --color-primary-light: #5a8a50; /* leaf green */
+  --color-background: #f7f0e1;    /* warm cream */
+  --color-accent: #f2c230;        /* sunny yellow */
+  --color-wood: #b58a5c;          /* wood tan */
+  --color-text: #3a2a20;          /* espresso */
+
+  /* Feedback colors (needed for forms and alerts) */
+  --color-success: #2e7d4f;
+  --color-error: #b3261e;
+  --color-white: #ffffff;
+
+  /* Typography */
+  --font-heading: "Urbanist", system-ui, sans-serif;
+  --font-body: "Open Sans", system-ui, sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radius: sharp or pill, nothing in between */
+  --radius-sharp: 0;
+  --radius-pill: 999px;
+}

@@ -103,3 +103,17 @@
     display: flex;
   }
 }
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-white);
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}

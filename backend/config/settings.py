@@ -146,3 +146,12 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.TokenAuthentication",
     ],
 }
+
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL",
+                         default="Kape Theo <no-reply@kapetheo.local>")
+
+# Where the React app lives (used to build links inside emails)
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+
+# Reset links expire after 1 hour
+PASSWORD_RESET_TIMEOUT = 60 * 60

@@ -36,6 +36,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "first_name", "email", "phone"]
+        read_only_fields = ["id", "email"]
 
 
 class LoginSerializer(serializers.Serializer):
@@ -66,3 +67,17 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
             raise invalid
         attrs["user"] = user
         return attrs
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(
+        write_only=True, validators=[validate_password]
+    )
+
+    def validate_current_password(self, value):
+        user = self.context["request"].user
+        if not user.check_password(value):
+            raise serializers.ValidationError(
+                "Your current password is incorrect.")
+        return value

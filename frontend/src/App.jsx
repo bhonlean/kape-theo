@@ -14,6 +14,8 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/accounts/Login";
 import Account from "./pages/accounts/Account";
+import ForgotPassword from "./pages/accounts/ForgotPassword";
+import ResetPassword from "./pages/accounts/ResetPassword";
 
 export default function App() {
   return (
@@ -24,6 +26,8 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="register" element={<Register />} />
             <Route path="login" element={<Login />} />
+            <Route path="forgot-password" element={<ForgotPassword />} />
+            <Route path="reset-password/:uid/:token" element={<ResetPassword />} />
             <Route element={<ProtectedRoute />}>
               <Route path="account" element={<Account />} />
             </Route>

@@ -1,8 +1,10 @@
-from django.urls import include, path
+from django.urls import path
 
-from .views import RegisterView
+from .views import LoginView, LogoutView, MeView, RegisterView
 
 urlpatterns = [
     path("register/", RegisterView.as_view()),
-    path("api/accounts/", include("accounts.urls")),
+    path("login/", LoginView.as_view()),
+    path("logout/", LogoutView.as_view()),
+    path("me/", MeView.as_view()),
 ]

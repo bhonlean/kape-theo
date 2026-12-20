@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "shop",
     "wallet",
     "corsheaders",
+    "rest_framework.authtoken",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -138,4 +139,10 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
 }

@@ -10,24 +10,34 @@ import WalletHome from "./pages/wallet/WalletHome";
 import StyleGuide from "./pages/dev/StyleGuide";
 import NotFound from "./pages/booking/NotFound";
 import Register from "./pages/accounts/Register";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Login from "./pages/accounts/Login";
+import Account from "./pages/accounts/Account";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<BookingLayout />}>
-          <Route index element={<Home />} />
-          <Route path="*" element={<NotFound />} />
-          <Route path="register" element={<Register />} />
-        </Route>
-        <Route path="/shop" element={<ShopLayout />}>
-          <Route index element={<ShopHome />} />
-        </Route>
-        <Route path="/wallet" element={<WalletLayout />}>
-          <Route index element={<WalletHome />} />
-        </Route>
-        <Route path="/styleguide" element={<StyleGuide />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<BookingLayout />}>
+            <Route index element={<Home />} />
+            <Route path="register" element={<Register />} />
+            <Route path="login" element={<Login />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="account" element={<Account />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          <Route path="/shop" element={<ShopLayout />}>
+            <Route index element={<ShopHome />} />
+          </Route>
+          <Route path="/wallet" element={<WalletLayout />}>
+            <Route index element={<WalletHome />} />
+          </Route>
+          <Route path="/styleguide" element={<StyleGuide />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

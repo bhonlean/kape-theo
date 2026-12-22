@@ -1,0 +1,33 @@
+.floating-messenger {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-background);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sharp);
+}
+
+.floating-messenger:hover {
+  filter: brightness(1.15);
+}
+
+.floating-messenger:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* On phones, show only the icon to save space */
+@media (max-width: 600px) {
+  .floating-messenger__label {
+    display: none;
+  }
+}

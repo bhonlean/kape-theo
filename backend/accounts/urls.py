@@ -7,6 +7,7 @@ from .views import (
     PasswordResetConfirmView,
     PasswordResetRequestView,
     RegisterView,
+    ChangePasswordView,
 )
 
 urlpatterns = [

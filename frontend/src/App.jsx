@@ -17,6 +17,7 @@ import Account from "./pages/accounts/Account";
 import ForgotPassword from "./pages/accounts/ForgotPassword";
 import ResetPassword from "./pages/accounts/ResetPassword";
 import Menu from "./pages/booking/Menu";
+import About from "./pages/booking/About";
 
 export default function App() {
   return (
@@ -33,7 +34,7 @@ export default function App() {
               <Route path="account" element={<Account />} />
             </Route>
             <Route path="menu" element={<Menu />} />
-            <Route path="*" element={<NotFound />} />
+            <Route path="about" element={<About />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="/shop" element={<ShopLayout />}>

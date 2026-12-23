@@ -9,7 +9,7 @@ export const NAV = {
     booking: [
         { label: "Home", to: "/", end: true },
         { label: "Menu", to: "/menu" },
-        { label: "Packages", to: "/services" },
+        { label: "Packages", to: "/packages" },
         { label: "Gallery", to: "/gallery" },
         { label: "About", to: "/about" },
     ],

@@ -84,3 +84,29 @@ class BookingSettingsTests(TestCase):
         BookingSettings.load()
         BookingSettings(min_lead_time_days=7).save()
         self.assertEqual(BookingSettings.objects.count(), 1)
+
+
+class PublicApiTests(TestCase):
+    def test_package_list_shows_only_active_packages_in_order(self):
+        Package.objects.create(name="B", cups=50, price=5500, sort_order=2)
+        Package.objects.create(name="A", cups=100, price=9500, sort_order=1)
+        Package.objects.create(name="Hidden", cups=10,
+                               price=1000, is_active=False)
+
+        response = self.client.get("/api/bookings/packages/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([p["name"] for p in response.json()], ["A", "B"])
+
+    def test_package_list_ignores_a_bad_token(self):
+        response = self.client.get(
+            "/api/bookings/packages/", HTTP_AUTHORIZATION="Token not-a-real-token"
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_settings_endpoint_returns_lead_time_and_texts(self):
+        response = self.client.get("/api/bookings/settings/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("min_lead_time_days", response.json())
+        self.assertIn("deposit_text", response.json())

@@ -18,6 +18,8 @@ import ForgotPassword from "./pages/accounts/ForgotPassword";
 import ResetPassword from "./pages/accounts/ResetPassword";
 import Menu from "./pages/booking/Menu";
 import About from "./pages/booking/About";
+import Services from "./pages/booking/Services";
+import Gallery from "./pages/booking/Gallery";
 
 export default function App() {
   return (
@@ -35,6 +37,8 @@ export default function App() {
             </Route>
             <Route path="menu" element={<Menu />} />
             <Route path="about" element={<About />} />
+            <Route path="packages" element={<Services />} />
+            <Route path="gallery" element={<Gallery />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="/shop" element={<ShopLayout />}>

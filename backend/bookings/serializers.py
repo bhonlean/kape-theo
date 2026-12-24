@@ -1,7 +1,8 @@
 from rest_framework import serializers
-
 from .models import BookingRequest, BookingSettings, Package
 from .services import earliest_bookable_date, is_date_available
+from django.db import transaction
+from .emails import send_new_request_emails
 
 
 class PackageSerializer(serializers.ModelSerializer):
@@ -69,7 +70,10 @@ class BookingRequestCreateSerializer(serializers.ModelSerializer):
         request = self.context["request"]
         if request.user.is_authenticated:
             validated_data["user"] = request.user
-        return super().create(validated_data)
+        booking = super().create(validated_data)
+        # Send emails only after the request is safely saved
+        transaction.on_commit(lambda: send_new_request_emails(booking))
+        return booking
 
 
 class BookingLookupSerializer(serializers.Serializer):

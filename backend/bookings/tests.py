@@ -1,12 +1,16 @@
 from datetime import date, time, timedelta
+from unittest.mock import patch
 
+from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
+from .admin import BookingRequestAdmin
 from .models import BlockedDate, BookingRequest, BookingSettings, Package
 
 
@@ -323,3 +327,108 @@ class MyRequestsApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         codes = [item["reference_code"] for item in response.json()]
         self.assertEqual(codes, [mine.reference_code])
+
+
+LOCMEM_MAILERS = {
+    "default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}
+}
+
+
+class FakeForm:
+    """Stands in for the admin form; only changed_data matters here."""
+
+    def __init__(self, changed_data):
+        self.changed_data = changed_data
+
+
+@override_settings(MAILERS=LOCMEM_MAILERS, BOOKING_OWNER_EMAIL="owner@example.com")
+class BookingEmailTests(TestCase):
+    def setUp(self):
+        BookingSettings.load()
+        self.package = Package.objects.create(
+            name="100 cups", cups=100, price=9500)
+        self.event_date = timezone.localdate() + timedelta(days=30)
+
+    def submit(self, **overrides):
+        payload = {
+            "package": self.package.id,
+            "event_date": self.event_date.isoformat(),
+            "event_start_time": "14:00",
+            "event_location": "Clark, Pampanga",
+            "customer_name": "Test Customer",
+            "customer_email": "test@example.com",
+            "customer_phone": "09170000000",
+        }
+        payload.update(overrides)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(
+                "/api/bookings/requests/", payload, content_type="application/json"
+            )
+
+    def change_status(self, booking, new_status, changed_data=("status",)):
+        booking.status = new_status
+        model_admin = BookingRequestAdmin(BookingRequest, admin.site)
+        request = RequestFactory().post("/")
+        with self.captureOnCommitCallbacks(execute=True):
+            model_admin.save_model(
+                request, booking, FakeForm(list(changed_data)), True)
+
+    def test_new_request_sends_customer_and_owner_emails(self):
+        response = self.submit()
+        self.assertEqual(response.status_code, 201)
+        code = response.json()["reference_code"]
+
+        self.assertEqual(len(mail.outbox), 2)
+        customer_mail, owner_mail = mail.outbox
+        self.assertEqual(customer_mail.to, ["test@example.com"])
+        self.assertIn(code, customer_mail.subject)
+        self.assertIn(code, customer_mail.body)
+        self.assertIn("/booking-status", customer_mail.body)
+        self.assertEqual(owner_mail.to, ["owner@example.com"])
+        self.assertIn(code, owner_mail.subject)
+        self.assertIn("09170000000", owner_mail.body)
+
+    def test_rejected_request_sends_no_emails(self):
+        too_soon = timezone.localdate() + timedelta(days=3)
+
+        response = self.submit(event_date=too_soon.isoformat())
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_failing_email_does_not_break_the_booking(self):
+        with patch("bookings.emails.send_mail", side_effect=OSError("mail server down")):
+            with self.assertLogs("bookings.emails", level="ERROR"):
+                response = self.submit()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(BookingRequest.objects.count(), 1)
+
+    def test_confirmed_declined_and_cancelled_each_email_the_customer(self):
+        for new_status in ("confirmed", "declined", "cancelled"):
+            with self.subTest(status=new_status):
+                mail.outbox.clear()
+                booking = make_request(customer_email="test@example.com")
+
+                self.change_status(booking, new_status)
+
+                self.assertEqual(len(mail.outbox), 1)
+                sent = mail.outbox[0]
+                self.assertEqual(sent.to, ["test@example.com"])
+                self.assertIn(booking.reference_code, sent.subject)
+                self.assertIn(booking.get_status_display(), sent.body)
+
+    def test_pending_status_sends_nothing(self):
+        booking = make_request(status=BookingRequest.Status.DECLINED)
+
+        self.change_status(booking, "pending")
+
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_saving_without_a_status_change_sends_nothing(self):
+        booking = make_request()
+        booking.notes = "Added a note"
+
+        self.change_status(booking, booking.status, changed_data=["notes"])
+
+        self.assertEqual(len(mail.outbox), 0)

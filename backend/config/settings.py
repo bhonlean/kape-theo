@@ -153,5 +153,12 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL",
 # Where the React app lives (used to build links inside emails)
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
 
+# Brand name used in emails (a rebrand is a one-line change)
+BRAND_NAME = env("BRAND_NAME", default="Kape Theo")
+
+# Where "new booking request" alerts are sent (the owner's inbox)
+BOOKING_OWNER_EMAIL = env("BOOKING_OWNER_EMAIL",
+                          default="owner@kapetheo.local")
+
 # Reset links expire after 1 hour
 PASSWORD_RESET_TIMEOUT = 60 * 60

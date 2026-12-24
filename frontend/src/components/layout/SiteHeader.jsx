@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { BRAND_NAME } from "../../config/brand";
 import { AREAS, NAV } from "./navigation";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/auth";
 import "../ui/Button.css";
 import "./SiteHeader.css";
 

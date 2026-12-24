@@ -7,7 +7,7 @@ import { toDateInputValue } from "../../utils/format";
 import Book from "./Book";
 
 vi.mock("../../api", () => ({ apiGet: vi.fn(), apiPost: vi.fn() }));
-vi.mock("../../context/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("../../context/auth", () => ({ useAuth: () => ({ user: null }) }));
 
 const PACKAGES = [
     { id: 1, name: "100 cups", description: "", cups: 100, price: "9500.00", is_custom: false },

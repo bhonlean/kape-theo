@@ -4,7 +4,7 @@ import { apiGet, apiPost } from "../../api";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/auth";
 import { formatLongDate, toDateInputValue } from "../../utils/format";
 import StepDetails from "./book/StepDetails";
 import StepEvent from "./book/StepEvent";

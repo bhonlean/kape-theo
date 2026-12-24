@@ -1,5 +1,7 @@
 from django.contrib import admin
+from django.db import transaction
 
+from .emails import send_status_update_email
 from .models import BlockedDate, BookingRequest, BookingSettings, Package
 
 
@@ -30,6 +32,12 @@ class BookingRequestAdmin(admin.ModelAdmin):
     search_fields = ("reference_code", "customer_name", "customer_email")
     date_hierarchy = "event_date"
     readonly_fields = ("reference_code", "user", "created_at", "updated_at")
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # Email the customer only when the status really changed
+        if change and "status" in form.changed_data:
+            transaction.on_commit(lambda: send_status_update_email(obj))
 
 
 @admin.register(BookingSettings)

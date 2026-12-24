@@ -20,6 +20,8 @@ import Menu from "./pages/booking/Menu";
 import About from "./pages/booking/About";
 import Services from "./pages/booking/Services";
 import Gallery from "./pages/booking/Gallery";
+import Book from "./pages/booking/Book";
+import BookingSuccess from "./pages/booking/BookingSuccess";
 
 export default function App() {
   return (
@@ -39,6 +41,8 @@ export default function App() {
             <Route path="about" element={<About />} />
             <Route path="packages" element={<Services />} />
             <Route path="gallery" element={<Gallery />} />
+            <Route path="book" element={<Book />} />
+            <Route path="book/success" element={<BookingSuccess />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="/shop" element={<ShopLayout />}>

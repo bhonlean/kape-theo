@@ -5,6 +5,7 @@ import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import Alert from "../../components/ui/Alert";
+import { Link } from "react-router-dom";
 
 function msg(value) {
     return Array.isArray(value) ? value.join(" ") : value;
@@ -164,6 +165,16 @@ export default function Account() {
         <div style={{ maxWidth: 520 }}>
             <h1>My account</h1>
             <div style={{ display: "grid", gap: "var(--space-5)" }}>
+                <div style={{ display: "grid", gap: "var(--space-5)" }}>
+                    <Card>
+                        <h2>Booking requests</h2>
+                        <p>
+                            <Link to="/my-bookings">View my booking requests</Link>
+                        </p>
+                    </Card>
+                    <ProfileForm />
+                    <PasswordForm />
+                </div>
                 <ProfileForm />
                 <PasswordForm />
             </div>

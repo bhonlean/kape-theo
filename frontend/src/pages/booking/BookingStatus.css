@@ -1,0 +1,11 @@
+.status-page {
+  max-width: 520px;
+}
+
+.status-page__intro {
+  margin-bottom: var(--space-5);
+}
+
+.status-page__actions {
+  margin-top: var(--space-5);
+}

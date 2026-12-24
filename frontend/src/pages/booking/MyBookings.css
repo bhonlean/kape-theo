@@ -1,0 +1,11 @@
+.my-bookings {
+  max-width: 640px;
+}
+
+.my-bookings__list {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}

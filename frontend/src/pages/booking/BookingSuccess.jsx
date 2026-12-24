@@ -38,6 +38,14 @@ export default function BookingSuccess() {
                 Event: {formatLongDate(state.event_date)} at{" "}
                 {formatTime(state.event_start_time)}
             </p>
+            <p>
+                <Link
+                    to="/booking-status"
+                    state={{ reference_code: state.reference_code, email: state.email }}
+                >
+                    Check your request status
+                </Link>
+            </p>
 
             <h2>What happens next</h2>
             <ol>

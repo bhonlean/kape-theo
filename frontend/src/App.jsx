@@ -22,6 +22,8 @@ import Services from "./pages/booking/Services";
 import Gallery from "./pages/booking/Gallery";
 import Book from "./pages/booking/Book";
 import BookingSuccess from "./pages/booking/BookingSuccess";
+import BookingStatus from "./pages/booking/BookingStatus";
+import MyBookings from "./pages/booking/MyBookings";
 
 export default function App() {
   return (
@@ -36,6 +38,7 @@ export default function App() {
             <Route path="reset-password/:uid/:token" element={<ResetPassword />} />
             <Route element={<ProtectedRoute />}>
               <Route path="account" element={<Account />} />
+              <Route path="my-bookings" element={<MyBookings />} />
             </Route>
             <Route path="menu" element={<Menu />} />
             <Route path="about" element={<About />} />
@@ -43,6 +46,7 @@ export default function App() {
             <Route path="gallery" element={<Gallery />} />
             <Route path="book" element={<Book />} />
             <Route path="book/success" element={<BookingSuccess />} />
+            <Route path="booking-status" element={<BookingStatus />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="/shop" element={<ShopLayout />}>

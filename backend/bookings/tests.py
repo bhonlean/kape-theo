@@ -1,10 +1,13 @@
-from datetime import date, time
+from datetime import date, time, timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.utils import timezone
+from rest_framework.authtoken.models import Token
 
-from .models import BookingRequest, BookingSettings, Package
+from .models import BlockedDate, BookingRequest, BookingSettings, Package
 
 
 def make_request(**overrides):
@@ -110,3 +113,213 @@ class PublicApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("min_lead_time_days", response.json())
         self.assertIn("deposit_text", response.json())
+
+
+User = get_user_model()
+
+
+class BookingRequestApiTests(TestCase):
+    url = "/api/bookings/requests/"
+
+    def setUp(self):
+        BookingSettings.load()  # default lead time is 14 days
+        self.package = Package.objects.create(
+            name="100 cups", cups=100, price=9500)
+        self.custom = Package.objects.create(
+            name="Custom budget", is_custom=True)
+        self.good_date = timezone.localdate() + timedelta(days=30)
+
+    def payload(self, **overrides):
+        data = {
+            "package": self.package.id,
+            "event_date": self.good_date.isoformat(),
+            "event_start_time": "14:00",
+            "event_location": "Clark, Pampanga",
+            "customer_name": "Test Customer",
+            "customer_email": "test@example.com",
+            "customer_phone": "09170000000",
+        }
+        data.update(overrides)
+        return data
+
+    def post(self, data, **extra):
+        return self.client.post(
+            self.url, data, content_type="application/json", **extra
+        )
+
+    def test_guest_can_submit_a_request(self):
+        response = self.post(self.payload())
+
+        self.assertEqual(response.status_code, 201)
+        body = response.json()
+        self.assertRegex(body["reference_code"], r"^KT-\d{4}-\d{4}$")
+        self.assertEqual(body["status"], "pending")
+        booking = BookingRequest.objects.get(
+            reference_code=body["reference_code"])
+        self.assertIsNone(booking.user)
+
+    def test_client_cannot_set_status_or_cups_for_a_fixed_package(self):
+        response = self.post(self.payload(status="confirmed", cups=999))
+
+        self.assertEqual(response.status_code, 201)
+        booking = BookingRequest.objects.get()
+        self.assertEqual(booking.status, BookingRequest.Status.PENDING)
+        self.assertEqual(booking.cups, 100)
+
+    def test_logged_in_user_is_linked_to_the_request(self):
+        user = User.objects.create(
+            username="a@example.com", email="a@example.com")
+        token = Token.objects.create(user=user)
+
+        response = self.post(
+            self.payload(), HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(BookingRequest.objects.get().user, user)
+
+    def test_bad_token_is_treated_as_guest(self):
+        response = self.post(
+            self.payload(), HTTP_AUTHORIZATION="Token not-real")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(BookingRequest.objects.get().user)
+
+    def test_date_inside_lead_time_is_rejected(self):
+        soon = timezone.localdate() + timedelta(days=3)
+
+        response = self.post(self.payload(event_date=soon.isoformat()))
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("event_date", response.json())
+
+    def test_blocked_date_is_rejected(self):
+        BlockedDate.objects.create(date=self.good_date)
+
+        response = self.post(self.payload())
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("event_date", response.json())
+
+    def test_date_with_confirmed_booking_is_rejected(self):
+        make_request(event_date=self.good_date,
+                     status=BookingRequest.Status.CONFIRMED)
+
+        response = self.post(self.payload())
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("event_date", response.json())
+
+    def test_pending_booking_does_not_block_a_date(self):
+        make_request(event_date=self.good_date)
+
+        response = self.post(self.payload())
+
+        self.assertEqual(response.status_code, 201)
+
+    def test_custom_package_needs_notes(self):
+        response = self.post(self.payload(package=self.custom.id))
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("notes", response.json())
+
+        response = self.post(
+            self.payload(package=self.custom.id,
+                         notes="Budget around 7000 pesos")
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(BookingRequest.objects.get().cups)
+
+    def test_inactive_package_is_rejected(self):
+        self.package.is_active = False
+        self.package.save()
+
+        response = self.post(self.payload())
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("package", response.json())
+
+    def test_missing_fields_are_rejected(self):
+        response = self.post({})
+
+        self.assertEqual(response.status_code, 400)
+        body = response.json()
+        for field in ("package", "event_date", "customer_name", "customer_email"):
+            self.assertIn(field, body)
+
+
+class BookingLookupApiTests(TestCase):
+    url = "/api/bookings/requests/lookup/"
+
+    def setUp(self):
+        self.booking = make_request(customer_email="test@example.com")
+
+    def lookup(self, code, email):
+        return self.client.post(
+            self.url,
+            {"reference_code": code, "email": email},
+            content_type="application/json",
+        )
+
+    def test_lookup_with_right_code_and_email(self):
+        response = self.lookup(
+            self.booking.reference_code.lower(), "TEST@example.com")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "pending")
+        self.assertEqual(response.json()["status_label"], "Pending")
+
+    def test_wrong_code_or_email_gives_the_same_not_found(self):
+        wrong_email = self.lookup(
+            self.booking.reference_code, "other@example.com")
+        wrong_code = self.lookup("KT-2026-9999", "test@example.com")
+
+        self.assertEqual(wrong_email.status_code, 404)
+        self.assertEqual(wrong_code.status_code, 404)
+        self.assertEqual(wrong_email.json(), wrong_code.json())
+
+    def test_lookup_hides_contact_details(self):
+        body = self.lookup(self.booking.reference_code,
+                           "test@example.com").json()
+
+        self.assertNotIn("customer_phone", body)
+        self.assertNotIn("customer_email", body)
+
+
+class UnavailableDatesApiTests(TestCase):
+    def test_lists_blocked_and_confirmed_future_dates_only(self):
+        today = timezone.localdate()
+        blocked = today + timedelta(days=20)
+        confirmed = today + timedelta(days=25)
+        pending = today + timedelta(days=30)
+        BlockedDate.objects.create(date=blocked)
+        BlockedDate.objects.create(date=today - timedelta(days=5))  # past
+        make_request(event_date=confirmed,
+                     status=BookingRequest.Status.CONFIRMED)
+        make_request(event_date=pending)
+
+        response = self.client.get("/api/bookings/unavailable-dates/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), [
+                         blocked.isoformat(), confirmed.isoformat()])
+
+
+class MyRequestsApiTests(TestCase):
+    url = "/api/bookings/requests/mine/"
+
+    def test_requires_login(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 401)
+
+    def test_returns_only_my_requests(self):
+        user = User.objects.create(
+            username="a@example.com", email="a@example.com")
+        token = Token.objects.create(user=user)
+        mine = make_request(user=user)
+        make_request()  # a guest request, not mine
+
+        response = self.client.get(
+            self.url, HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        self.assertEqual(response.status_code, 200)
+        codes = [item["reference_code"] for item in response.json()]
+        self.assertEqual(codes, [mine.reference_code])

@@ -12,6 +12,7 @@ export const NAV = {
         { label: "Packages", to: "/packages" },
         { label: "Gallery", to: "/gallery" },
         { label: "About", to: "/about" },
+        { label: "Check request", to: "/booking-status" },
     ],
     shop: [{ label: "Shop", to: "/shop", end: true }],
     wallet: [{ label: "Wallet", to: "/wallet", end: true }],

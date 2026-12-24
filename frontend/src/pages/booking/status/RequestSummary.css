@@ -1,0 +1,33 @@
+.request-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.request-summary__code {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: 0.04em;
+}
+
+.request-summary__message {
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.request-summary__list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.request-summary__list dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.request-summary__list dd {
+  margin: 0;
+}

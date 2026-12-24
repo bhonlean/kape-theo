@@ -34,9 +34,9 @@ const EMPTY_FORM = {
     event_location: "",
     package: "",
     notes: "",
-    customer_name: "",
-    customer_email: "",
-    customer_phone: "",
+    customer_name: null,
+    customer_email: null,
+    customer_phone: null,
 };
 
 function getMinDate(leadDays) {
@@ -54,9 +54,17 @@ export default function Book() {
     const [loadAttempt, setLoadAttempt] = useState(0);
 
     const [step, setStep] = useState(1);
-    const [form, setForm] = useState(EMPTY_FORM);
+    const [formEdits, setFormEdits] = useState(EMPTY_FORM);
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
+
+    // Logged-in users see their details prefilled, unless they typed their own
+    const form = {
+        ...formEdits,
+        customer_name: formEdits.customer_name ?? user?.first_name ?? "",
+        customer_email: formEdits.customer_email ?? user?.email ?? "",
+        customer_phone: formEdits.customer_phone ?? user?.phone ?? "",
+    };
 
     // Load packages, settings and unavailable dates
     useEffect(() => {
@@ -81,17 +89,6 @@ export default function Book() {
         };
     }, [loadAttempt]);
 
-    // Logged-in users get their details filled in (only into empty fields)
-    useEffect(() => {
-        if (!user) return;
-        setForm((prev) => ({
-            ...prev,
-            customer_name: prev.customer_name || user.first_name || "",
-            customer_email: prev.customer_email || user.email || "",
-            customer_phone: prev.customer_phone || user.phone || "",
-        }));
-    }, [user]);
-
     function retryLoading() {
         setLoadStatus("loading");
         setLoadAttempt((count) => count + 1);
@@ -99,7 +96,7 @@ export default function Book() {
 
     function update(event) {
         const { name, value } = event.target;
-        setForm((prev) => ({ ...prev, [name]: value }));
+        setFormEdits((prev) => ({ ...prev, [name]: value }));
     }
 
     // DRF sends errors as lists, so join them into one string

@@ -2,8 +2,10 @@ import { useState } from "react";
 import Lightbox from "../../components/ui/Lightbox";
 import { GALLERY_IMAGES } from "../../data/gallery";
 import "./Gallery.css";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 export default function Gallery() {
+    useDocumentTitle("Gallery");
     const [activeIndex, setActiveIndex] = useState(null);
 
     return (

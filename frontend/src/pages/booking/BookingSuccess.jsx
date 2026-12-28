@@ -1,8 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { formatLongDate, formatTime } from "../../utils/format";
 import "./BookingSuccess.css";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 export default function BookingSuccess() {
+    useDocumentTitle("Request received");
     const { state } = useLocation();
 
     // Someone opened this page directly, without sending a request

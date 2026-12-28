@@ -25,17 +25,31 @@ export function clearToken() {
     }
 }
 
+const REQUEST_TIMEOUT_MS = 45000; // Render's free tier can take close to a minute to wake up
+
 async function request(path, { method = "GET", body } = {}) {
     const headers = {};
     if (body) headers["Content-Type"] = "application/json";
     const token = getToken();
     if (token) headers.Authorization = `Token ${token}`;
 
-    const res = await fetch(`${API_URL}${path}`, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+        res = await fetch(`${API_URL}${path}`, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+    } catch (cause) {
+        // No response at all: offline, server asleep, or too slow
+        const timedOut = cause?.name === "TimeoutError";
+        const error = new Error(timedOut ? "Request timed out" : "Network error");
+        error.status = 0;
+        error.timedOut = timedOut;
+        error.data = {};
+        throw error;
+    }
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {

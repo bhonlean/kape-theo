@@ -1,7 +1,9 @@
 import { MENU_CATEGORIES } from "../../data/menu";
 import "./Menu.css";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 export default function Menu() {
+    useDocumentTitle("Menu");
     return (
         <div className="menu-page">
             <h1>Our Menu</h1>

@@ -11,7 +11,11 @@ export function AuthProvider({ children }) {
         if (!getToken()) return;
         apiGet("/api/accounts/me/")
             .then(setUser)
-            .catch(() => clearToken())
+            .catch((err) => {
+                // Only a rejected token means "logged out". A sleeping or
+                // unreachable server should not log anyone out.
+                if (err.status === 401) clearToken();
+            })
             .finally(() => setLoading(false));
     }, []);
 

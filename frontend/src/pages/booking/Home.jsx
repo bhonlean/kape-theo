@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { BRAND_NAME } from "../../config/brand";
 import "./Home.css";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 const HIGHLIGHTS = [
     { title: "Freshly brewed", text: "Coffee made on the spot, right at your event." },
@@ -9,6 +10,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function Home() {
+    useDocumentTitle();
     return (
         <div className="home">
             <section className="home-hero">

@@ -7,8 +7,10 @@ import Card from "../../components/ui/Card";
 import Input from "../../components/ui/Input";
 import RequestSummary from "./status/RequestSummary";
 import "./BookingStatus.css";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 export default function BookingStatus() {
+    useDocumentTitle("Check your request");
     const { state } = useLocation();
     const [form, setForm] = useState({
         reference_code: state?.reference_code ?? "",
@@ -55,6 +57,10 @@ export default function BookingStatus() {
         } catch (err) {
             if (err.status === 404 && err.data?.detail) {
                 setErrors({ form: err.data.detail });
+            } else if (err.status === 0) {
+                setErrors({
+                    form: "We couldn't reach the server. It may be waking up, so please try again in a moment.",
+                });
             } else if (err.status === 400 && err.data) {
                 setErrors(err.data);
             } else {

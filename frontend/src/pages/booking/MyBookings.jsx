@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet } from "../../api";
-import Alert from "../../components/ui/Alert";
-import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import RequestSummary from "./status/RequestSummary";
 import "./MyBookings.css";
+import ErrorState from "../../components/ui/ErrorState";
+import LoadingMessage from "../../components/ui/LoadingMessage";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 export default function MyBookings() {
+    useDocumentTitle("My booking requests");
     const [bookings, setBookings] = useState([]);
     const [status, setStatus] = useState("loading");
     const [attempt, setAttempt] = useState(0);
@@ -39,18 +41,13 @@ export default function MyBookings() {
         <div className="my-bookings">
             <h1>My booking requests</h1>
 
-            {status === "loading" && <p>Loading your requests…</p>}
+            {status === "loading" && <LoadingMessage text="Loading your requests…" />}
 
             {status === "error" && (
-                <>
-                    <Alert tone="error">
-                        We couldn't load your requests. The server may be waking up, so
-                        please try again.
-                    </Alert>
-                    <Button type="button" onClick={retry}>
-                        Try again
-                    </Button>
-                </>
+                <ErrorState
+                    message="We couldn't load your requests. The server may be waking up, so please try again."
+                    onRetry={retry}
+                />
             )}
 
             {status === "ready" && bookings.length === 0 && (

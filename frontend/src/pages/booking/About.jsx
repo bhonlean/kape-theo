@@ -1,7 +1,9 @@
 import { BRAND_NAME } from "../../config/brand";
 import "./About.css";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 export default function About() {
+    useDocumentTitle("About");
     return (
         <div className="about-page">
             <h1>About {BRAND_NAME}</h1>

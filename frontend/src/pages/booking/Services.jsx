@@ -5,11 +5,16 @@ import Accordion from "../../components/ui/Accordion";
 import { FAQS } from "../../data/faqs";
 import { formatPeso } from "../../utils/format";
 import "./Services.css";
+import ErrorState from "../../components/ui/ErrorState";
+import LoadingMessage from "../../components/ui/LoadingMessage";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 export default function Services() {
+    useDocumentTitle("Services and Packages");
     const [packages, setPackages] = useState([]);
     const [settings, setSettings] = useState(null);
     const [status, setStatus] = useState("loading");
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -33,8 +38,13 @@ export default function Services() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [attempt]);
 
+    function retry() {
+        setStatus("loading");
+        setAttempt((count) => count + 1);
+
+    }
     return (
         <div className="services-page">
             <h1>Services and Packages</h1>
@@ -43,9 +53,12 @@ export default function Services() {
                 work it out.
             </p>
 
-            {status === "loading" && <p>Loading packages…</p>}
+            {status === "loading" && <LoadingMessage text="Loading packages…" />}
             {status === "error" && (
-                <p>We couldn't load the packages right now. Please try again in a moment.</p>
+                <ErrorState
+                    message="We couldn't load the packages. The server may be waking up, so please try again."
+                    onRetry={retry}
+                />
             )}
 
             {status === "ready" && (

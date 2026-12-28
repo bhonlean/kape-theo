@@ -31,3 +31,8 @@
     display: none;
   }
 }
+
+/* Leave room at the bottom of the page so the button never covers the footer */
+body:has(.floating-messenger) {
+  padding-bottom: 72px;
+}

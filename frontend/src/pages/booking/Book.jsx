@@ -12,6 +12,9 @@ import StepIndicator from "./book/StepIndicator";
 import StepPackage from "./book/StepPackage";
 import StepReview from "./book/StepReview";
 import "./Book.css";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
+import ErrorState from "../../components/ui/ErrorState";
+import LoadingMessage from "../../components/ui/LoadingMessage";
 
 const STEP_LABELS = ["Event", "Package", "Your details", "Review"];
 
@@ -46,6 +49,7 @@ function getMinDate(leadDays) {
 }
 
 export default function Book() {
+    useDocumentTitle("Book your event");
     const navigate = useNavigate();
     const { user } = useAuth();
 
@@ -195,7 +199,12 @@ export default function Book() {
             const serverErrors =
                 err.data && Object.keys(err.data).length > 0 ? err.data : null;
             if (!serverErrors) {
-                setErrors({ form: "Something went wrong. Please try again." });
+                setErrors({
+                    form:
+                        err.status === 0
+                            ? "We couldn't reach the server. It may be waking up, so please try again in a moment."
+                            : "Something went wrong. Please try again.",
+                });
                 return;
             }
             setErrors(serverErrors);
@@ -210,19 +219,16 @@ export default function Book() {
     }
 
     if (loadStatus === "loading") {
-        return <p>Loading the booking form…</p>;
+        return <LoadingMessage text="Loading the booking form…" />;
     }
 
     if (loadStatus === "error") {
         return (
             <div className="book-page">
-                <Alert tone="error">
-                    We couldn't load the booking form. The server may be waking up, so
-                    please try again.
-                </Alert>
-                <Button type="button" onClick={retryLoading}>
-                    Try again
-                </Button>
+                <ErrorState
+                    message="We couldn't load the booking form. The server may be waking up, so please try again."
+                    onRetry={retryLoading}
+                />
             </div>
         );
     }

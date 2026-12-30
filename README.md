@@ -6,6 +6,11 @@ A portfolio project made of three parts sharing one codebase:
 2. **Shop** (`/shop`): coffee beans, drip bags, mugs, cups and shirts
 3. **Demo wallet** (`/wallet`): QR payments and order-ahead. Demo only, no real money.
 
+## Live Application
+
+- **Frontend:** [Kape Theo](https://kape-theo-web.onrender.com/)
+- **Admin Panel:** [Django Admin](https://kape-theo-api.onrender.com/admin/)
+
 ## Tech stack
 - Backend: Django + Django REST Framework
 - Frontend: React (Vite) with React Router

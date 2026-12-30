@@ -1,0 +1,46 @@
+services:
+  # Backend: Django API and admin
+  - type: web
+    name: kape-theo-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    # Migrations run during the build because pre-deploy commands need a paid plan
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.3"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://kape-theo-web.onrender.com
+      - key: FRONTEND_URL
+        value: https://kape-theo-web.onrender.com
+      - key: DEFAULT_FROM_EMAIL
+        value: "Kape Theo <onboarding@resend.dev>"
+      - key: DATABASE_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: BOOKING_OWNER_EMAIL
+        sync: false
+
+  # Frontend: React static site
+  - type: web
+    name: kape-theo-web
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://kape-theo-api.onrender.com
+    routes:
+      # Lets pages like /book and /packages open directly or after a refresh
+      - type: rewrite
+        source: /*
+        destination: /index.html

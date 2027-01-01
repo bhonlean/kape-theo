@@ -31,3 +31,13 @@ export function formatTime(value) {
         new Date(2000, 0, 1, hours, minutes)
     );
 }
+
+const pesoExact = new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: "PHP",
+});
+
+// Shop prices keep their centavos
+export function formatPrice(amount) {
+    return pesoExact.format(Number(amount));
+}

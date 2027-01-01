@@ -28,3 +28,5 @@ build/
 *.log
 
 backend/staticfiles/
+
+backend/media/

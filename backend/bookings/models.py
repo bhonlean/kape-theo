@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models, transaction
+from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from config.references import save_with_reference
 
 
 class Package(models.Model):
@@ -135,10 +136,5 @@ class BookingRequest(models.Model):
         return f"{self.reference_code or 'New'} - {self.customer_name}"
 
     def save(self, *args, **kwargs):
-        with transaction.atomic():
-            super().save(*args, **kwargs)
-            if not self.reference_code:
-                prefix = getattr(settings, "BOOKING_REFERENCE_PREFIX", "KT")
-                year = timezone.localtime(self.created_at).year
-                self.reference_code = f"{prefix}-{year}-{self.pk:04d}"
-                super().save(update_fields=["reference_code"])
+        prefix = getattr(settings, "BOOKING_REFERENCE_PREFIX", "KT")
+        save_with_reference(self, prefix, super().save, *args, **kwargs)

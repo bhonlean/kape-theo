@@ -7,7 +7,10 @@ from django.test import TestCase, override_settings
 from PIL import Image
 from rest_framework.test import APITestCase
 
-from .models import Category, Product, Variant
+from django.contrib.auth import get_user_model
+
+from .models import Category, Order, Product, Variant
+from .services import CheckoutError, place_order
 
 TEST_STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
@@ -168,3 +171,71 @@ class CartQuoteTests(APITestCase):
     def test_rejects_bad_input(self):
         self.assertEqual(self.quote().status_code, 400)
         self.assertEqual(self.quote(self.item(0)).status_code, 400)
+
+
+class PlaceOrderTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="buyer@example.com",
+            email="buyer@example.com",
+            password="Kape-test-123",
+        )
+        category = Category.objects.create(name="Beans", slug="beans")
+        self.product = Product.objects.create(
+            category=category, name="House Blend", slug="house-blend"
+        )
+        self.small = self.product.variants.create(
+            name="250g", price=250, stock=5)
+        self.large = self.product.variants.create(
+            name="1kg", price=900, stock=1)
+
+    def order(self, *lines):
+        return place_order(
+            user=self.user,
+            items=[{"variant_id": v.id, "quantity": q} for v, q in lines],
+            customer_name="Ana",
+            customer_phone="09170000000",
+        )
+
+    def assert_stock(self, variant, expected):
+        variant.refresh_from_db()
+        self.assertEqual(variant.stock, expected)
+
+    def test_saves_total_code_and_reduces_stock(self):
+        order = self.order((self.small, 2), (self.large, 1))
+        self.assertEqual(order.total, 1400)
+        self.assertTrue(order.reference_code.startswith("KS-"))
+        self.assert_stock(self.small, 3)
+        self.assert_stock(self.large, 0)
+
+    def test_keeps_price_at_time_of_purchase(self):
+        order = self.order((self.small, 1))
+        self.small.price = 999
+        self.small.save()
+        self.assertEqual(order.items.get().unit_price, 250)
+
+    def test_one_bad_line_saves_nothing(self):
+        with self.assertRaises(CheckoutError):
+            self.order((self.small, 2), (self.large, 2))
+        self.assertFalse(Order.objects.exists())
+        self.assert_stock(self.small, 5)
+
+    def test_duplicate_lines_cannot_oversell(self):
+        with self.assertRaises(CheckoutError):
+            self.order((self.small, 3), (self.small, 3))
+
+    def test_hidden_product_is_rejected(self):
+        self.product.is_active = False
+        self.product.save()
+        with self.assertRaises(CheckoutError) as caught:
+            self.order((self.small, 1))
+        self.assertEqual(caught.exception.problems[0]["issue"], "unavailable")
+
+    def test_empty_order_is_rejected(self):
+        with self.assertRaises(CheckoutError):
+            self.order()
+
+    def test_ordered_variant_cannot_be_deleted(self):
+        self.order((self.small, 1))
+        with self.assertRaises(ProtectedError):
+            self.small.delete()

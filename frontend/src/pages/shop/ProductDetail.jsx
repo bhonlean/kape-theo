@@ -6,6 +6,8 @@ import useApiData from "../../hooks/useApiData";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { formatPrice } from "../../utils/format";
 import "./Shop.css";
+import Button from "../../components/ui/Button";
+import { useCart } from "../../context/cart";
 
 export default function ProductDetail() {
     const { slug } = useParams();
@@ -13,6 +15,8 @@ export default function ProductDetail() {
         `/api/shop/products/${slug}/`
     );
     const [selectedId, setSelectedId] = useState(null);
+    const { add } = useCart();
+    const [addedId, setAddedId] = useState(null);
     useDocumentTitle(product?.name ?? "Shop");
 
     if (loading) return <LoadingMessage text="Loading product…" />;
@@ -69,6 +73,20 @@ export default function ProductDetail() {
                             </label>
                         ))}
                     </fieldset>
+                    <Button
+                        disabled={!selected.in_stock}
+                        onClick={() => {
+                            add(selected.id);
+                            setAddedId(selected.id);
+                        }}
+                    >
+                        Add to cart
+                    </Button>
+                    {addedId === selected.id && (
+                        <p role="status">
+                            Added. <Link to="/shop/cart">View cart</Link>
+                        </p>
+                    )}
                 </div>
             </div>
         </>

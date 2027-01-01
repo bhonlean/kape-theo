@@ -44,3 +44,12 @@ class ProductDetailSerializer(ProductListSerializer):
     class Meta(ProductListSerializer.Meta):
         fields = ProductListSerializer.Meta.fields + \
             ["description", "variants"]
+
+
+class CartItemSerializer(serializers.Serializer):
+    variant_id = serializers.IntegerField(min_value=1)
+    quantity = serializers.IntegerField(min_value=1, max_value=99)
+
+
+class CartQuoteSerializer(serializers.Serializer):
+    items = CartItemSerializer(many=True, allow_empty=False, max_length=50)

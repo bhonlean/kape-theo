@@ -25,40 +25,45 @@ import BookingSuccess from "./pages/booking/BookingSuccess";
 import BookingStatus from "./pages/booking/BookingStatus";
 import MyBookings from "./pages/booking/MyBookings";
 import ProductDetail from "./pages/shop/ProductDetail";
+import { CartProvider } from "./context/CartContext";
+import Cart from "./pages/shop/Cart";
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route path="/" element={<BookingLayout />}>
-            <Route index element={<Home />} />
-            <Route path="register" element={<Register />} />
-            <Route path="login" element={<Login />} />
-            <Route path="forgot-password" element={<ForgotPassword />} />
-            <Route path="reset-password/:uid/:token" element={<ResetPassword />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="account" element={<Account />} />
-              <Route path="my-bookings" element={<MyBookings />} />
+        <CartProvider>
+          <Routes>
+            <Route path="/" element={<BookingLayout />}>
+              <Route index element={<Home />} />
+              <Route path="register" element={<Register />} />
+              <Route path="login" element={<Login />} />
+              <Route path="forgot-password" element={<ForgotPassword />} />
+              <Route path="reset-password/:uid/:token" element={<ResetPassword />} />
+              <Route element={<ProtectedRoute />}>
+                <Route path="account" element={<Account />} />
+                <Route path="my-bookings" element={<MyBookings />} />
+              </Route>
+              <Route path="menu" element={<Menu />} />
+              <Route path="about" element={<About />} />
+              <Route path="packages" element={<Services />} />
+              <Route path="gallery" element={<Gallery />} />
+              <Route path="book" element={<Book />} />
+              <Route path="book/success" element={<BookingSuccess />} />
+              <Route path="booking-status" element={<BookingStatus />} />
+              <Route path="*" element={<NotFound />} />
             </Route>
-            <Route path="menu" element={<Menu />} />
-            <Route path="about" element={<About />} />
-            <Route path="packages" element={<Services />} />
-            <Route path="gallery" element={<Gallery />} />
-            <Route path="book" element={<Book />} />
-            <Route path="book/success" element={<BookingSuccess />} />
-            <Route path="booking-status" element={<BookingStatus />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-          <Route path="/shop" element={<ShopLayout />}>
-            <Route index element={<ShopHome />} />
-            <Route path="products/:slug" element={<ProductDetail />} />
-          </Route>
-          <Route path="/wallet" element={<WalletLayout />}>
-            <Route index element={<WalletHome />} />
-          </Route>
-          <Route path="/styleguide" element={<StyleGuide />} />
-        </Routes>
+            <Route path="/shop" element={<ShopLayout />}>
+              <Route index element={<ShopHome />} />
+              <Route path="cart" element={<Cart />} />
+              <Route path="products/:slug" element={<ProductDetail />} />
+            </Route>
+            <Route path="/wallet" element={<WalletLayout />}>
+              <Route index element={<WalletHome />} />
+            </Route>
+            <Route path="/styleguide" element={<StyleGuide />} />
+          </Routes>
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   );

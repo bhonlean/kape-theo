@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.authentication import OptionalTokenAuthentication
+from config.api import PublicReadMixin
 
 from .models import BookingRequest, BookingSettings, Package
 from .serializers import (
@@ -21,13 +22,6 @@ from .serializers import (
     PackageSerializer,
 )
 from .services import get_unavailable_dates
-
-
-class PublicReadMixin:
-    """Public pages. No login needed, and a stale token must not break them."""
-
-    authentication_classes = []
-    permission_classes = [AllowAny]
 
 
 class PackageListView(PublicReadMixin, ListAPIView):

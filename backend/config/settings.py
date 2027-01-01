@@ -196,9 +196,37 @@ BOOKING_OWNER_EMAIL = env("BOOKING_OWNER_EMAIL",
 PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # Live site only (Render ends HTTPS before the request reaches Django)
+# Uploaded files (product images)
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+}
+
 if not DEBUG:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    if RENDER_HOST:
-        CSRF_TRUSTED_ORIGINS = [f"https://{RENDER_HOST}"]
+    STORAGES["staticfiles"] = {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    }
+
+# Render's disk is wiped on each deploy, so live images must go to Supabase
+SUPABASE_STORAGE_BUCKET = env("SUPABASE_STORAGE_BUCKET", default="")
+
+if SUPABASE_STORAGE_BUCKET:
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": SUPABASE_STORAGE_BUCKET,
+            "endpoint_url": env("SUPABASE_S3_ENDPOINT"),
+            "region_name": env("SUPABASE_S3_REGION"),
+            "access_key": env("SUPABASE_S3_ACCESS_KEY_ID"),
+            "secret_key": env("SUPABASE_S3_SECRET_ACCESS_KEY"),
+            "custom_domain": env("SUPABASE_PUBLIC_MEDIA_DOMAIN"),
+            "addressing_style": "path",
+            "querystring_auth": False,  # public bucket, so plain URLs
+            "file_overwrite": False,  # same filename never replaces an image
+        },
+    }

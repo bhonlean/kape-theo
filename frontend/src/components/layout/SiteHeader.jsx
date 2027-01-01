@@ -5,6 +5,7 @@ import { AREAS, NAV } from "./navigation";
 import { useAuth } from "../../context/auth";
 import "../ui/Button.css";
 import "./SiteHeader.css";
+import CartLink from "./CartLink";
 
 export default function SiteHeader({ area, cta }) {
     const [open, setOpen] = useState(false);
@@ -65,6 +66,7 @@ export default function SiteHeader({ area, cta }) {
                             {cta.label}
                         </Link>
                     )}
+                    {area === "shop" && <CartLink onClick={close} />}
                     {user ? (
                         <>
                             <NavLink to="/account" onClick={close}>

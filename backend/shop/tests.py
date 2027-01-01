@@ -117,3 +117,54 @@ class ShopApiTests(APITestCase):
             "/api/shop/products/", HTTP_AUTHORIZATION="Token nope"
         )
         self.assertEqual(response.status_code, 200)
+
+
+class CartQuoteTests(APITestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Beans", slug="beans")
+        self.product = Product.objects.create(
+            category=category, name="House Blend", slug="house-blend"
+        )
+        self.variant = self.product.variants.create(
+            name="250g", price=250, stock=3
+        )
+
+    def quote(self, *items):
+        return self.client.post(
+            "/api/shop/cart/quote/", {"items": list(items)}, format="json"
+        )
+
+    def item(self, quantity=1, **extra):
+        return {"variant_id": self.variant.id, "quantity": quantity, **extra}
+
+    def test_total_uses_server_prices(self):
+        data = self.quote(self.item(2, price="1.00")).json()
+        self.assertEqual(data["total"], "500.00")
+        self.assertTrue(data["can_checkout"])
+
+    def test_flags_insufficient_stock(self):
+        data = self.quote(self.item(4)).json()
+        self.assertEqual(data["lines"][0]["issue"], "insufficient_stock")
+        self.assertFalse(data["can_checkout"])
+
+    def test_duplicate_lines_are_combined(self):
+        data = self.quote(self.item(2), self.item(2)).json()
+        self.assertEqual(len(data["lines"]), 1)
+        self.assertEqual(data["lines"][0]["issue"], "insufficient_stock")
+
+    def test_flags_sold_out(self):
+        self.variant.stock = 0
+        self.variant.save()
+        data = self.quote(self.item()).json()
+        self.assertEqual(data["lines"][0]["issue"], "sold_out")
+
+    def test_hidden_product_is_unavailable(self):
+        self.product.is_active = False
+        self.product.save()
+        line = self.quote(self.item()).json()["lines"][0]
+        self.assertEqual(line["issue"], "unavailable")
+        self.assertNotIn("product_name", line)
+
+    def test_rejects_bad_input(self):
+        self.assertEqual(self.quote().status_code, 400)
+        self.assertEqual(self.quote(self.item(0)).status_code, 400)

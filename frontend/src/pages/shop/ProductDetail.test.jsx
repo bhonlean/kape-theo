@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiGet } from "../../api";
 import ProductDetail from "./ProductDetail";
+import { CartProvider } from "../../context/CartContext";
 
 vi.mock("../../api", () => ({ apiGet: vi.fn() }));
 
@@ -20,16 +21,21 @@ const PRODUCT = {
 
 function renderPage() {
     render(
-        <MemoryRouter initialEntries={["/shop/products/house-blend"]}>
-            <Routes>
-                <Route path="/shop/products/:slug" element={<ProductDetail />} />
-            </Routes>
-        </MemoryRouter>
+        <CartProvider>
+            <MemoryRouter initialEntries={["/shop/products/house-blend"]}>
+                <Routes>
+                    <Route path="/shop/products/:slug" element={<ProductDetail />} />
+                </Routes>
+            </MemoryRouter>
+        </CartProvider>
     );
 }
 
 describe("Product detail", () => {
-    beforeEach(() => vi.resetAllMocks());
+    beforeEach(() => {
+        vi.resetAllMocks();
+        localStorage.clear();
+    });
     afterEach(cleanup);
 
     it("updates the price when another option is picked", async () => {
@@ -53,5 +59,17 @@ describe("Product detail", () => {
         renderPage();
 
         expect(await screen.findByText("Product not found")).toBeInTheDocument();
+    });
+
+    it("adds the selected option to the cart", async () => {
+        apiGet.mockResolvedValue(PRODUCT);
+        renderPage();
+
+        fireEvent.click(await screen.findByLabelText("500g"));
+        fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
+
+        expect(JSON.parse(localStorage.getItem("kape_cart"))).toEqual([
+            { variantId: 2, quantity: 1 },
+        ]);
     });
 });

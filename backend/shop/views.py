@@ -1,13 +1,15 @@
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
+from rest_framework.response import Response
 
 from config.api import PublicReadMixin
 
 from .serializers import (
+    CartQuoteSerializer,
     CategorySerializer,
     ProductDetailSerializer,
     ProductListSerializer,
 )
-from .services import visible_categories, visible_products
+from .services import quote_cart, visible_categories, visible_products
 
 
 class CategoryListView(PublicReadMixin, ListAPIView):
@@ -36,3 +38,12 @@ class ProductDetailView(PublicReadMixin, RetrieveAPIView):
 
     def get_queryset(self):
         return visible_products()
+
+
+class CartQuoteView(PublicReadMixin, GenericAPIView):
+    serializer_class = CartQuoteSerializer
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(quote_cart(serializer.validated_data["items"]))

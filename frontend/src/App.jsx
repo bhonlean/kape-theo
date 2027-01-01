@@ -24,6 +24,7 @@ import Book from "./pages/booking/Book";
 import BookingSuccess from "./pages/booking/BookingSuccess";
 import BookingStatus from "./pages/booking/BookingStatus";
 import MyBookings from "./pages/booking/MyBookings";
+import ProductDetail from "./pages/shop/ProductDetail";
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
           </Route>
           <Route path="/shop" element={<ShopLayout />}>
             <Route index element={<ShopHome />} />
+            <Route path="products/:slug" element={<ProductDetail />} />
           </Route>
           <Route path="/wallet" element={<WalletLayout />}>
             <Route index element={<WalletHome />} />
